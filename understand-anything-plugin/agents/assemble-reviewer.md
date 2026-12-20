@@ -55,7 +55,8 @@ For each issue listed, take action:
 - For each dropped edge, check if the missing node should exist:
   - Was the file analyzed? (Check the batch files or scan result)
   - Did the batch produce a node that got dropped due to missing ID? (Cross-reference with the "no id" items above)
-- If the node should exist, re-create it with sensible defaults (`summary: "No summary available"`, `tags: ["untagged"]`, `complexity: "moderate"`) and restore the edge.
+- If the missing node belongs to a file listed in the `failures` of a `batch-<N>.complete.json` receipt, do not re-create it: failed files must not contribute graph nodes. Leave the edge dropped and note it in your report.
+- Otherwise, if the node should exist, re-create it with its `filePath` and sensible defaults (`summary: "No summary available"`, `tags: ["untagged"]`, `complexity: "moderate"`) and restore the edge.
 - If the target genuinely doesn't exist (e.g., external dependency), skip it.
 
 ### Step 3 — Check for cross-batch edge gaps
