@@ -131,10 +131,10 @@ Read `$STRUCTURE_PATH`. The output format is:
 | `definitions` | `.env`, GraphQL, Protobuf | `schema:` for proto/graphql; skip for env | `kind` field tells you what each definition is |
 | `services` | Dockerfile, docker-compose | `service:<path>:<name>` | One node per stage / compose service |
 | `endpoints` | OpenAPI, Swagger, route files | `endpoint:<path>:<METHOD-path>` | Use HTTP method + path as the `name` |
-| `steps` | CI/CD configs (.github/workflows, .gitlab-ci) | `step:<path>:<name>` | One node per job/step |
+| `steps` | Dockerfile, Makefile | none — use for context only | Dockerfile instructions / Makefile targets; `step` nodes are reserved for other agents |
 | `resources` | Terraform, CloudFormation, K8s | `resource:<path>:<name>` | `kind` carries the resource type |
 
-When any of these arrays is present and non-empty, you MUST iterate it and emit nodes for the significant entries (don't just create the parent file node and call it done). The corresponding `metrics.serviceCount` / `metrics.endpointCount` / `metrics.resourceCount` / `metrics.stepCount` / `metrics.definitionCount` fields tell you how many were extracted at a glance.
+When any of these arrays is present and non-empty and its row lists a sub-node prefix, you MUST iterate it and emit nodes for the significant entries (don't just create the parent file node and call it done). The corresponding `metrics.serviceCount` / `metrics.endpointCount` / `metrics.resourceCount` / `metrics.stepCount` / `metrics.definitionCount` fields tell you how many were extracted at a glance.
 
 **Supported file categories:** The bundled script handles all file categories — `code` (10 languages with tree-sitter: TypeScript, JavaScript, Python, Go, Rust, Java, Ruby, PHP, C/C++, C#), `config`, `docs`, `infra`, `data`, `script`, and `markup`. For languages without tree-sitter support (Swift, Kotlin, PowerShell, Batch, shell scripts of fileCategory `script`), the script outputs basic metrics with empty structural data — you MUST then read the source and supplement at least the function definitions, so these files don't end up as bare `file` nodes:
 
@@ -473,9 +473,9 @@ Use these hints for common edge patterns:
 
 | Pattern | Edge to create |
 |---|---|
-| React component renders another component in its JSX | `contains` from parent to child |
+| React component renders another component in its JSX | `depends_on` from the parent's file to the child's file, when they differ |
 | Component/hook calls a custom hook (`useX`) | `depends_on` from consumer to hook file |
-| Context provider wraps components | `exports` from provider to context definition |
+| Context provider wraps components | `depends_on` from the provider's file to the context definition's file, when they differ |
 | Component calls `useContext` or custom context hook | `depends_on` from consumer to context definition |
 | Python file uses `from x import y` where x is a project file | Merge helper supplies the resolved `imports` edge |
 | Go file `import`s an internal package path | Merge helper supplies the resolved `imports` edges |
